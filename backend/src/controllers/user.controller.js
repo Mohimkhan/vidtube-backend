@@ -9,7 +9,7 @@ export const registerUser = asyncHandler(async (req, res) => {
   const { username, email, fullname, password } = req.body;
   // check if any field is missing or empty
   const fields = [username, email, fullname, password];
-  const IsEmptyValue = fields.some((field) => field?.trim() === "");
+  const IsEmptyValue = fields.some((field) => field?.trim() === undefined);
 
   if (IsEmptyValue) {
     throw new ApiError(400, "All fields are required");
@@ -21,17 +21,17 @@ export const registerUser = asyncHandler(async (req, res) => {
   if (existedUser) {
     throw new ApiError(500, "User already exist");
   }
-  
-  console.log(req.files);
   // check if avatar and cover image are there
-  const avatarLocalPath = req.files?.avatar[0]?.path;
+  let avatarLocalPath;
   let coverImageLocalPath;
-  if (
-    req.files &&
-    Array.isArray(req.files) &&
-    req.files.coverImage.length > 0
-  ) {
-    coverImageLocalPath = req.files.coverImage[0].path;
+  if (req.files && Array.isArray(req.files.avatar)) {
+    if (req.files.avatar.length > 0) {
+      avatarLocalPath = req.files.avatar[0].path;
+    }
+
+    if (req.files.coverImage.length > 0) {
+      coverImageLocalPath = req.files.coverImage[0].path;
+    }
   }
 
   if (!avatarLocalPath) {
