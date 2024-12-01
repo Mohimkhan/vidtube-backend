@@ -128,3 +128,30 @@ export const loginUser = asyncHandler(async (req, res) => {
       )
     );
 });
+
+export const logoutUser = asyncHandler(async (req, res) => {
+  try {
+    await User.findByIdAndUpdate(
+      req?.user?._id,
+      {
+        $unset: {
+          refreshToken: 1, // this removes the field from document
+        },
+      },
+      {
+        new: true,
+      }
+    );
+
+    return res
+      .status(200)
+      .clearCookie("accessToken", options)
+      .clearCookie("refreshToken", options)
+      .json(new ApiResponse(200, {}, "User logout"));
+  } catch (error) {
+    throw new ApiError(
+      500,
+      error?.message ?? "Something went wrong while user logout"
+    );
+  }
+});
