@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  changeCurrentPassword,
   loginUser,
   logoutUser,
   registerUser,
@@ -26,5 +27,6 @@ userRouter.post(
 
 userRouter.post("/login", loginUser);
 userRouter.post("/logout", verifyUser, logoutUser);
+userRouter.post("/change_password", verifyUser, changeCurrentPassword);
 
 export default userRouter;

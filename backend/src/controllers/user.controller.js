@@ -155,3 +155,27 @@ export const logoutUser = asyncHandler(async (req, res) => {
     );
   }
 });
+
+export const changeCurrentPassword = asyncHandler(async (req, res) => {
+  const { oldPassword, newPassword, confPassword } = req.body;
+  console.log({ oldPassword, newPassword, confPassword });
+
+  const user = await User.findById(req?.user?._id);
+
+  const isPasswordValid = await user.isPasswordCorrect(oldPassword);
+
+  if (!isPasswordValid) {
+    throw new ApiError(401, "Old password didn't match");
+  }
+
+  if (newPassword !== confPassword) {
+    throw new ApiError(401, "New password doesn't match confirm password");
+  }
+
+  user.password = newPassword;
+  await user.save({ validateBeforeSave: false });
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "Your password has been changed!"));
+});
