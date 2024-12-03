@@ -1,7 +1,10 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { User } from "../models/user.model.js";
-import { uploadOnCloudinary } from "../utils/cloudinary.js";
+import {
+  deleteFromCloudinary,
+  uploadOnCloudinary,
+} from "../utils/cloudinary.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { options } from "../constants.js";
 
@@ -158,7 +161,6 @@ export const logoutUser = asyncHandler(async (req, res) => {
 
 export const changeCurrentPassword = asyncHandler(async (req, res) => {
   const { oldPassword, newPassword, confPassword } = req.body;
-  console.log({ oldPassword, newPassword, confPassword });
 
   const user = await User.findById(req?.user?._id);
 
@@ -178,4 +180,48 @@ export const changeCurrentPassword = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(new ApiResponse(200, {}, "Your password has been changed!"));
+});
+
+export const updateUserAvatar = asyncHandler(async (req, res) => {
+  try {
+    //                                                                            _________public_id______
+    // example_url: http://res.cloudinary.com/sjfklsd245/image/upload/v3253252532/azspeerulmysep7dmnnd.jpg - not exist's
+
+    const avatarLocalPath = req.file?.path;
+
+    if (!avatarLocalPath) {
+      throw new ApiError(401, "Avatar path is required");
+    }
+
+    const user = await User.findOne(req.user?._id);
+    const avatarUrl = user.avatar;
+
+    const avatar_public_id = avatarUrl?.slice(
+      avatarUrl.lastIndexOf("/") + 1,
+      avatarUrl.lastIndexOf(".")
+    );
+
+    const avatar = await uploadOnCloudinary(avatarLocalPath);
+
+    if (!avatar?.url) {
+      throw new ApiError(500, "Avatar upload failed");
+    }
+
+    user.avatar = avatar?.url;
+    await user.save({ validateBeforeSave: false });
+
+    await deleteFromCloudinary(avatar_public_id);
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          { avatar: user.avatar },
+          "New Avatar uploaded successfully"
+        )
+      );
+  } catch (error) {
+    throw new ApiError(500, error?.message ?? "Error while uploading Avatar");
+  }
 });
