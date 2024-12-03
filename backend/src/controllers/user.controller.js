@@ -266,6 +266,21 @@ export const updateUserCoverImage = asyncHandler(async (req, res) => {
         )
       );
   } catch (error) {
-    throw new ApiError(500, error?.message ?? "Error while uploading Cover Image");
+    throw new ApiError(
+      500,
+      error?.message ?? "Error while uploading Cover Image"
+    );
   }
+});
+
+export const getCurrentUser = asyncHandler(async (req, res) => {
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        { user: req?.user ?? {} },
+        "Current User Fetched Successfully"
+      )
+    );
 });

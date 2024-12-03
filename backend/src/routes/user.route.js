@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   changeCurrentPassword,
+  getCurrentUser,
   loginUser,
   logoutUser,
   registerUser,
@@ -42,5 +43,7 @@ userRouter.post(
   [verifyUser, upload.single("coverImage")],
   updateUserCoverImage
 );
+
+userRouter.get("/current_user", verifyUser, getCurrentUser);
 
 export default userRouter;
