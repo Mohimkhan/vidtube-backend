@@ -5,6 +5,7 @@ import {
   logoutUser,
   registerUser,
   updateUserAvatar,
+  updateUserCoverImage,
 } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 import { verifyUser } from "../middlewares/auth.middleware.js";
@@ -34,6 +35,12 @@ userRouter.post(
   "/update_avatar",
   [verifyUser, upload.single("avatar")],
   updateUserAvatar
+);
+
+userRouter.post(
+  "/update_coverImage",
+  [verifyUser, upload.single("coverImage")],
+  updateUserCoverImage
 );
 
 export default userRouter;

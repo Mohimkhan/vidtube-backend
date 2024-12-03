@@ -225,3 +225,47 @@ export const updateUserAvatar = asyncHandler(async (req, res) => {
     throw new ApiError(500, error?.message ?? "Error while uploading Avatar");
   }
 });
+
+export const updateUserCoverImage = asyncHandler(async (req, res) => {
+  try {
+    //                                                                            _________public_id______
+    // example_url: http://res.cloudinary.com/sjfklsd245/image/upload/v3253252532/azspeerulmysep7dmnnd.jpg - not exist's
+
+    const coverImageLocalPath = req.file?.path;
+
+    if (!coverImageLocalPath) {
+      throw new ApiError(401, "Cover image path is required");
+    }
+
+    const user = await User.findOne(req.user?._id);
+    const coverImageUrl = user.coverImage;
+
+    const coverImage_public_id = coverImageUrl?.slice(
+      coverImageUrl.lastIndexOf("/") + 1,
+      coverImageUrl.lastIndexOf(".")
+    );
+
+    const coverImage = await uploadOnCloudinary(coverImageLocalPath);
+
+    if (!coverImage?.url) {
+      throw new ApiError(500, "Cover Image upload failed");
+    }
+
+    user.coverImage = coverImage?.url;
+    await user.save({ validateBeforeSave: false });
+
+    await deleteFromCloudinary(coverImage_public_id);
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          { coverImage: user.coverImage },
+          "New Cover Image uploaded successfully"
+        )
+      );
+  } catch (error) {
+    throw new ApiError(500, error?.message ?? "Error while uploading Cover Image");
+  }
+});
