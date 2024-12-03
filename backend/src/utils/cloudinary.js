@@ -1,5 +1,6 @@
 import { v2 as cloudinary } from "cloudinary";
 import fs from "fs";
+import { ApiError } from "./ApiError.js";
 
 // Configuration
 cloudinary.config({
@@ -22,6 +23,29 @@ const uploadOnCloudinary = async (localFilePath) => {
   } catch (error) {
     fs.unlinkSync(localFilePath); // remove the locally saved temporary file as the upload operation got failed
     return null;
+  }
+};
+
+// destroy an asset
+export const deleteFromCloudinary = async (public_id) => {
+  try {
+    if (!public_id) {
+      throw new ApiError(401, "Public_id is required");
+    }
+
+    const options = { invalidate: true };
+
+    const response = await cloudinary.uploader
+      .destroy(public_id, options)
+      .then((result) => result);
+
+    if (response.result !== "ok") {
+      throw new ApiError(500, "Error while deleting the old avatar");
+    }
+
+    return response; // {result: "ok"}
+  } catch (error) {
+    throw new ApiError(501, error?.message ?? "Error while deleting old asset");
   }
 };
 
