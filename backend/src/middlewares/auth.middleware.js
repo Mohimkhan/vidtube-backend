@@ -4,7 +4,6 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import jwt from "jsonwebtoken";
 
 export const verifyUser = asyncHandler(async (req, _, next) => {
-  console.log("Yes");
   try {
     const accessToken =
       req.cookies?.accessToken ??
