@@ -188,30 +188,30 @@ export const updateUserAvatar = asyncHandler(async (req, res) => {
     //                                                                            _________public_id______
     // example_url: http://res.cloudinary.com/sjfklsd245/image/upload/v3253252532/azspeerulmysep7dmnnd.jpg - not exist's
 
-    const avatarLocalPath = req.file?.path;
+    const newAvatarLocalPath = req.file?.path;
 
-    if (!avatarLocalPath) {
+    if (!newAvatarLocalPath) {
       throw new ApiError(401, "Avatar path is required");
     }
 
     const user = await User.findOne(req.user?._id);
-    const avatarUrl = user.avatar;
+    const prevAvatarUrl = user.avatar;
 
-    const avatar_public_id = avatarUrl?.slice(
-      avatarUrl.lastIndexOf("/") + 1,
-      avatarUrl.lastIndexOf(".")
+    const prevAvatar_public_id = prevAvatarUrl?.slice(
+      prevAvatarUrl.lastIndexOf("/") + 1,
+      prevAvatarUrl.lastIndexOf(".")
     );
 
-    const avatar = await uploadOnCloudinary(avatarLocalPath);
+    const newAvatar = await uploadOnCloudinary(newAvatarLocalPath);
 
-    if (!avatar?.url) {
+    if (!newAvatar?.url) {
       throw new ApiError(500, "Avatar upload failed");
     }
 
-    user.avatar = avatar?.url;
+    user.avatar = newAvatar?.url;
     await user.save({ validateBeforeSave: false });
 
-    await deleteFromCloudinary(avatar_public_id);
+    await deleteFromCloudinary(prevAvatar_public_id);
 
     return res
       .status(200)
