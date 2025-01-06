@@ -7,6 +7,7 @@ import {
 } from "../utils/cloudinary.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { options } from "../constants.js";
+import jwt from "jsonwebtoken";
 
 const generateAccessAndRefereshTokens = async (userId) => {
   try {
@@ -283,4 +284,43 @@ export const getCurrentUser = asyncHandler(async (req, res) => {
         "Current User Fetched Successfully"
       )
     );
+});
+
+export const refreshAccessToken = asyncHandler(async (req, res) => {
+  try {
+    const incomingRefreshToken =
+      req.cookies?.refreshToken || req.body?.refreshToken;
+
+    if (!incomingRefreshToken) {
+      throw new ApiError(401, "unauthorized request");
+    }
+
+    const decodedRefreshToken = jwt.verify(
+      incomingRefreshToken,
+      process.env.REFRESH_TOKEN_SECRET
+    );
+
+    if (!decodedRefreshToken) {
+      throw new ApiError(401, "Invalid Refresh Token or Expired");
+    }
+
+    const user = await User.findById(decodedRefreshToken?._id);
+
+    if (!user) {
+      throw new ApiError(401, "Invalid refresh token, user not found");
+    }
+
+    if (user.refreshToken !== incomingRefreshToken) {
+      throw new ApiError(401, "Refresh token is expired or used");
+    }
+
+    const accessToken = user.generateAccessToken();
+
+    return res
+      .status(200)
+      .cookie("accessToken", accessToken)
+      .json(new ApiResponse(200, { accessToken }, "Access Token Refreshed"));
+  } catch (error) {
+    throw new ApiError(401, error?.message ?? "Invalid Refresh Token");
+  }
 });
