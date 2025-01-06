@@ -232,30 +232,30 @@ export const updateUserCoverImage = asyncHandler(async (req, res) => {
     //                                                                            _________public_id______
     // example_url: http://res.cloudinary.com/sjfklsd245/image/upload/v3253252532/azspeerulmysep7dmnnd.jpg - not exist's
 
-    const coverImageLocalPath = req.file?.path;
+    const newCoverImageLocalPath = req.file?.path;
 
-    if (!coverImageLocalPath) {
+    if (!newCoverImageLocalPath) {
       throw new ApiError(401, "Cover image path is required");
     }
 
     const user = await User.findOne(req.user?._id);
-    const coverImageUrl = user.coverImage;
+    const prevCoverImageUrl = user.coverImage;
 
-    const coverImage_public_id = coverImageUrl?.slice(
-      coverImageUrl.lastIndexOf("/") + 1,
-      coverImageUrl.lastIndexOf(".")
+    const prevCoverImage_public_id = prevCoverImageUrl?.slice(
+      prevCoverImageUrl.lastIndexOf("/") + 1,
+      prevCoverImageUrl.lastIndexOf(".")
     );
 
-    const coverImage = await uploadOnCloudinary(coverImageLocalPath);
+    const newCoverImage = await uploadOnCloudinary(newCoverImageLocalPath);
 
-    if (!coverImage?.url) {
+    if (!newCoverImage?.url) {
       throw new ApiError(500, "Cover Image upload failed");
     }
 
-    user.coverImage = coverImage?.url;
+    user.coverImage = newCoverImage?.url;
     await user.save({ validateBeforeSave: false });
 
-    await deleteFromCloudinary(coverImage_public_id);
+    await deleteFromCloudinary(prevCoverImage_public_id);
 
     return res
       .status(200)
