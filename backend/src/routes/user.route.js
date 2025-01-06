@@ -4,6 +4,7 @@ import {
   getCurrentUser,
   loginUser,
   logoutUser,
+  refreshAccessToken,
   registerUser,
   updateUserAvatar,
   updateUserCoverImage,
@@ -45,5 +46,6 @@ userRouter.post(
 );
 
 userRouter.get("/current_user", verifyUser, getCurrentUser);
+userRouter.post("/refreshAccessToken", refreshAccessToken);
 
 export default userRouter;
