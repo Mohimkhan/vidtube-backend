@@ -324,3 +324,27 @@ export const refreshAccessToken = asyncHandler(async (req, res) => {
     throw new ApiError(401, error?.message ?? "Invalid Refresh Token");
   }
 });
+
+export const changeFullName = asyncHandler(async (req, res) => {
+  try {
+    const { fullname } = req.body;
+
+    if (!fullname) {
+      throw new ApiError(400, "Fullname is required");
+    }
+
+    const user = await User.findById(req?.user?._id);
+
+    if (!user) {
+      throw new ApiError(404, "User not found");
+    }
+
+    user.fullname = fullname;
+
+    await user.save({ validateBeforeSave: false });
+
+    return res.status(200).json(new ApiResponse(200, {}, "Fullname updated"));
+  } catch (error) {
+    throw new ApiError(500, error?.message ?? "Error while updating fullname");
+  }
+});

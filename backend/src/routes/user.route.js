@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   changeCurrentPassword,
+  changeFullName,
   getCurrentUser,
   loginUser,
   logoutUser,
@@ -47,5 +48,6 @@ userRouter.post(
 
 userRouter.get("/current_user", verifyUser, getCurrentUser);
 userRouter.post("/refreshAccessToken", refreshAccessToken);
+userRouter.post("/change_fullname", verifyUser, changeFullName);
 
 export default userRouter;
