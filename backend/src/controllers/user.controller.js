@@ -333,17 +333,31 @@ export const changeFullName = asyncHandler(async (req, res) => {
       throw new ApiError(400, "Fullname is required");
     }
 
-    const user = await User.findById(req?.user?._id);
+    const existedUser = await User.findById(req?.user?._id);
+
+    if (!existedUser) {
+      throw new ApiError(404, "User not found");
+    }
+
+    if (existedUser.fullname === fullname) {
+      return res.status(400).json(new ApiResponse(400, null, "Fullname is same as previous"));
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req?.user?._id,
+      {
+        $set: {
+          fullname: fullname?.toLowerCase(),
+        },
+      },
+      { new: true }
+    ).select("-password -refreshToken");
 
     if (!user) {
       throw new ApiError(404, "User not found");
     }
 
-    user.fullname = fullname;
-
-    await user.save({ validateBeforeSave: false });
-
-    return res.status(200).json(new ApiResponse(200, {}, "Fullname updated"));
+    return res.status(200).json(new ApiResponse(200, user, "Fullname updated"));
   } catch (error) {
     throw new ApiError(500, error?.message ?? "Error while updating fullname");
   }
