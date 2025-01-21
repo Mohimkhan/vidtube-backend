@@ -3,6 +3,7 @@ import {
   changeCurrentPassword,
   changeFullName,
   getCurrentUser,
+  getUserChannelDetails,
   loginUser,
   logoutUser,
   refreshAccessToken,
@@ -49,5 +50,6 @@ userRouter.post(
 userRouter.get("/current_user", verifyUser, getCurrentUser);
 userRouter.post("/refreshAccessToken", refreshAccessToken);
 userRouter.post("/change_fullname", verifyUser, changeFullName);
+userRouter.post("/channel_details", verifyUser, getUserChannelDetails);
 
 export default userRouter;
