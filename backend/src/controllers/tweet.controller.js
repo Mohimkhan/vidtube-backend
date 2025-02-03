@@ -11,6 +11,10 @@ export const createTweet = asyncHandler(async (req, res) => {
     throw new ApiError(401, "Content is missing");
   }
 
+  if (!content?.trim().length < 1) {
+    throw new ApiError(401, "Tweet must contain at least 1 character");
+  }
+
   try {
     await Tweet.create({
       content,
