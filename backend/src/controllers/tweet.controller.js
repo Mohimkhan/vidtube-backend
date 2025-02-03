@@ -31,3 +31,24 @@ export const createTweet = asyncHandler(async (req, res) => {
     );
   }
 });
+
+export const getUserTweets = asyncHandler(async (req, res) => {
+  const userId = req.user._id;
+
+  try {
+    const tweets = await Tweet.find({
+      owner: userId,
+    }).select("-owner");
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(200, { tweets }, "User tweets fetch successfullyF")
+      );
+  } catch (error) {
+    throw new ApiError(
+      503,
+      error?.message ?? "Something went wrong while fetching the user tweets"
+    );
+  }
+});
