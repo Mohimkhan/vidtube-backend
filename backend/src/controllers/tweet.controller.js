@@ -99,3 +99,39 @@ export const updateTweet = asyncHandler(async (req, res) => {
     );
   }
 });
+
+export const deleteTweet = asyncHandler(async (req, res) => {
+  const userId = req.user._id;
+  const { tweetId } = req.params;
+
+  try {
+    const existedTweet = await Tweet.findById(tweetId);
+
+    if (!existedTweet) {
+      throw new ApiError(404, "Not found tweet with specified Id");
+    }
+
+    if (existedTweet.owner.toString() !== userId.toString()) {
+      throw new ApiError(403, "You are not authorized to delete this tweet");
+    }
+
+    const deletedTweet = await Tweet.findByIdAndDelete(tweetId).select(
+      "-owner"
+    );
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          { tweet: deletedTweet },
+          "Tweet deleted successfully"
+        )
+      );
+  } catch (error) {
+    throw new ApiError(
+      error?.statusCode ?? 500,
+      error?.message ?? "Something went wrong while deleting the tweet"
+    );
+  }
+});
