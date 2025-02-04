@@ -6,6 +6,9 @@ const commentSchema = new Schema(
     content: {
       type: String,
       required: true,
+      maxlength: [400, "Comment cannot exceed 400 characters."],
+      minlength: [1, "Tweet must contain at least 1 character."],
+      trim: true,
     },
     video: {
       type: Schema.Types.ObjectId,
