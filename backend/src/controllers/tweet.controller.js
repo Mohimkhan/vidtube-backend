@@ -66,7 +66,11 @@ export const updateTweet = asyncHandler(async (req, res) => {
     const existedTweet = await Tweet.findById(tweetId);
 
     if (!existedTweet) {
-      throw new ApiError(404, "No tweet found for this specified Id");
+      throw new ApiError(404, "No tweet found for the specified Id");
+    }
+
+    if (existedTweet.owner.toString() !== userId.toString()) {
+      throw new ApiError(403, "You are not authorized to update this tweet");
     }
 
     if (existedTweet.content === newContent) {
