@@ -5,7 +5,7 @@ const tweetSchema = new Schema(
     content: {
       type: String,
       required: true,
-      maxlength: [280, "Tweet cannot exceed 280 characters."],
+      maxlength: [500, "Tweet cannot exceed 500 characters."],
       minlength: [1, "Tweet must contain at least 1 character."],
       trim: true,
     },
