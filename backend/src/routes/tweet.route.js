@@ -8,8 +8,11 @@ import { verifyUser } from "../middlewares/auth.middleware.js";
 
 const tweetRouter = Router();
 
-tweetRouter.post("/create", verifyUser, createTweet);
-tweetRouter.get("/user_tweets", verifyUser, getUserTweets);
-tweetRouter.patch("/update/:tweetId", verifyUser, updateTweet);
+// for all below routes
+tweetRouter.use(verifyUser);
+
+tweetRouter.post("/create", createTweet);
+tweetRouter.get("/user_tweets", getUserTweets);
+tweetRouter.patch("/update/:tweetId", updateTweet);
 
 export default tweetRouter;
