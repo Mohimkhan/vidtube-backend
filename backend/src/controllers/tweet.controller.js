@@ -26,7 +26,7 @@ export const createTweet = asyncHandler(async (req, res) => {
       .json(new ApiResponse(201, {}, "Tweet created successfully"));
   } catch (error) {
     throw new ApiError(
-      502,
+      error.statusCode ?? 500,
       error?.message ?? "Something went wrong while creating tweet"
     );
   }
@@ -47,7 +47,7 @@ export const getUserTweets = asyncHandler(async (req, res) => {
       );
   } catch (error) {
     throw new ApiError(
-      503,
+      error.statusCode ?? 500,
       error?.message ?? "Something went wrong while fetching the user tweets"
     );
   }
