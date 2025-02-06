@@ -1,4 +1,4 @@
-import mongoose, { Schema, model, models } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 import mongooseAggregatePaginate from "mongoose-aggregate-paginate-v2";
 
 const videoSchema = new Schema(
@@ -22,7 +22,7 @@ const videoSchema = new Schema(
       type: String,
       required: [true, "Description is required"],
       maxLength: [100, "Title cannot exceed 100 characters."],
-      minLength: [1, "Title must contain at least 1 character."]
+      minLength: [1, "Title must contain at least 1 character."],
     },
     duration: {
       type: Number, // cloudinary url
@@ -46,4 +46,5 @@ const videoSchema = new Schema(
 
 videoSchema.plugin(mongooseAggregatePaginate);
 
-export const Video = models.Video || model("Video", videoSchema);
+export const Video =
+  mongoose.models.Video || mongoose.model("Video", videoSchema);
