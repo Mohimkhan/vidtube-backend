@@ -14,11 +14,15 @@ const videoSchema = new Schema(
     title: {
       type: String,
       required: [true, "Title is required"],
+      maxLength: [100, "Title cannot exceed 100 characters."],
+      minLength: [1, "Title must contain at least 1 character."],
     },
 
     description: {
       type: String,
       required: [true, "Description is required"],
+      maxLength: [100, "Title cannot exceed 100 characters."],
+      minLength: [1, "Title must contain at least 1 character."]
     },
     duration: {
       type: Number, // cloudinary url
