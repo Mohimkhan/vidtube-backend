@@ -40,9 +40,9 @@ export const publishAVideo = asyncHandler(async (req, res) => {
       owner: userId,
     });
 
-    return res.status(200).json(
+    return res.status(201).json(
       new ApiResponse(
-        200,
+        201,
         {
           video: video
         },
