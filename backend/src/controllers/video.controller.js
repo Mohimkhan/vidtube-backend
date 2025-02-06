@@ -44,15 +44,7 @@ export const publishAVideo = asyncHandler(async (req, res) => {
       new ApiResponse(
         200,
         {
-          video: {
-            title: video?.title,
-            description: video?.description,
-            views: video?.views,
-            isPublished: video?.isPublished,
-            videoUrl: video?.videoFile,
-            duration: video?.duration,
-            thumbnail: video?.thumbnail,
-          },
+          video: video
         },
         "Video uploaded successfully"
       )
