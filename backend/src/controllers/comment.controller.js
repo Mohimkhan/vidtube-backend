@@ -21,15 +21,24 @@ export const addComment = asyncHandler(async (req, res) => {
   }
 
   try {
-    const comment = await Comment.create({
+    const newComment = await Comment.create({
       content,
       owner: userId,
       video: videoId,
     });
 
+    // Use `.toObject()` and delete unwanted fields before sending response
+    const { video, owner, ...filteredComment } = newComment.toObject();
+
     return res
       .status(201)
-      .json(new ApiResponse(201, { comment }, "Comment created successfully"));
+      .json(
+        new ApiResponse(
+          201,
+          { comment: filteredComment },
+          "Comment created successfully"
+        )
+      );
   } catch (error) {
     throw new ApiError(
       error?.statusCode ?? 500,
