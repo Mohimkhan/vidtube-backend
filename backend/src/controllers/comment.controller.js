@@ -103,3 +103,52 @@ export const updateComment = asyncHandler(async (req, res) => {
     );
   }
 });
+
+export const deleteComment = asyncHandler(async (req, res) => {
+  const userId = req.user._id;
+  const { videoId, commentId } = req.params;
+
+  try {
+    if (!videoId) {
+      throw new ApiError(401, "Video ID is missing");
+    }
+
+    if (!commentId) {
+      throw new ApiError(401, "Comment ID is missing");
+    }
+
+    const existingComment = await Comment.findOne({
+      $and: [{ _id: commentId, video: videoId }],
+    });
+
+    if (!existingComment) {
+      throw new ApiError(404, "Comment not found, check the ID's carefully");
+    }
+
+    if (existingComment.owner.toString() !== userId.toString()) {
+      throw new ApiError(403, "You are not authorized to delete this comment");
+    }
+
+    const deletedComment = await Comment.findOneAndDelete(
+      { $and: [{ _id: commentId, owner: userId }] },
+      {
+        projection: { owner: 0 },
+      }
+    );
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          { comment: deletedComment },
+          "Comment updated successfully"
+        )
+      );
+  } catch (error) {
+    throw new ApiError(
+      error?.statusCode ?? 500,
+      error?.message ?? "Something went wrong while deleting comment"
+    );
+  }
+});
