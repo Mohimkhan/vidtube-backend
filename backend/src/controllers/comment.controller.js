@@ -81,8 +81,8 @@ export const updateComment = asyncHandler(async (req, res) => {
       throw new ApiError(403, "You are not authorized to update this comment");
     }
 
-    const updatedComment = await Comment.findByIdAndUpdate(
-      commentId,
+    const updatedComment = await Comment.findOneAndUpdate(
+      { $and: [{ _id: commentId }, { owner: userId }, { video: videoId }] },
       { content: newContent },
       { new: true, projection: { owner: 0 } }
     );
@@ -130,7 +130,7 @@ export const deleteComment = asyncHandler(async (req, res) => {
     }
 
     const deletedComment = await Comment.findOneAndDelete(
-      { $and: [{ _id: commentId, owner: userId }] },
+      { $and: [{ _id: commentId }, { owner: userId }, { video: videoId }] },
       {
         projection: { owner: 0 },
       }
