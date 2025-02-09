@@ -17,7 +17,7 @@ export const addComment = asyncHandler(async (req, res) => {
   }
 
   if (content?.trim().length < 1) {
-    throw new ApiError(401, "Tweet must contain at least 1 character");
+    throw new ApiError(401, "Comment must contain at least 1 character");
   }
 
   try {
