@@ -46,3 +46,60 @@ export const addComment = asyncHandler(async (req, res) => {
     );
   }
 });
+
+export const updateComment = asyncHandler(async (req, res) => {
+  const { content: newContent } = req.body;
+  const userId = req.user._id;
+  const { videoId, commentId } = req.params;
+
+  try {
+    if (!videoId) {
+      throw new ApiError(401, "Video ID is missing");
+    }
+
+    if (!commentId) {
+      throw new ApiError(401, "Comment ID is missing");
+    }
+
+    if (!newContent) {
+      throw new ApiError(401, "Content is missing");
+    }
+
+    if (newContent?.trim().length < 1) {
+      throw new ApiError(401, "Comment must contain at least 1 character");
+    }
+
+    const existingComment = await Comment.findOne({
+      $and: [{ _id: commentId, video: videoId }],
+    });
+
+    if (!existingComment) {
+      throw new ApiError(404, "Comment not found, check the ID's carefully");
+    }
+
+    if (existingComment.owner.toString() !== userId.toString()) {
+      throw new ApiError(403, "You are not authorized to update this comment");
+    }
+
+    const updatedComment = await Comment.findByIdAndUpdate(
+      commentId,
+      { content: newContent },
+      { new: true, projection: { owner: 0 } }
+    );
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          { comment: updatedComment },
+          "Comment updated successfully"
+        )
+      );
+  } catch (error) {
+    throw new ApiError(
+      error?.statusCode ?? 500,
+      error?.message ?? "Something went wrong while updating comment"
+    );
+  }
+});
