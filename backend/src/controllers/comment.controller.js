@@ -122,7 +122,10 @@ export const deleteComment = asyncHandler(async (req, res) => {
     });
 
     if (!existingComment) {
-      throw new ApiError(404, "Comment not found, check the ID's carefully");
+      throw new ApiError(
+        404,
+        "Comment not found, check the ID's carefully or it might be deleted already"
+      );
     }
 
     if (existingComment.owner.toString() !== userId.toString()) {
