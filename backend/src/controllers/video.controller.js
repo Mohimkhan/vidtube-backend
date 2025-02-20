@@ -72,3 +72,28 @@ export const publishAVideo = asyncHandler(async (req, res) => {
     );
   }
 });
+
+export const getVideoById = asyncHandler(async (req, res) => {
+  const { videoId } = req.params;
+
+  if (!videoId) {
+    throw new ApiError(401, "Provided video Id is not correct");
+  }
+
+  try {
+    const video = await Video.findById(videoId);
+
+    if (!video) {
+      throw new ApiError(404, "Video not found");
+    }
+
+    return res
+      .status(200)
+      .json(new ApiResponse(200, { video }, "Successfully fetched video"));
+  } catch (error) {
+    throw new ApiError(
+      error?.statusCode ?? 500,
+      error?.message ?? "Something went wrong while fetching video"
+    );
+  }
+});
