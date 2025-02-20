@@ -97,3 +97,57 @@ export const getVideoById = asyncHandler(async (req, res) => {
     );
   }
 });
+
+export const togglePublishStatus = asyncHandler(async (req, res) => {
+  const { videoId } = req.params;
+  const userId = req.user._id;
+
+  if (!videoId) {
+    throw new ApiError(401, "Provided video Id is not correct");
+  }
+
+  try {
+    const video = await Video.findById(videoId);
+
+    if (!video) {
+      throw new ApiError(404, "Video not found");
+    }
+
+    if (video.owner.toString() !== userId.toString()) {
+      throw new ApiError(
+        403,
+        "You are unauthorize to toggle the publish status of this video"
+      );
+    }
+
+    const updatedVideo = await Video.findOneAndUpdate(
+      {
+        $and: [{ _id: videoId }, { owner: userId }],
+      },
+      {
+        $set: {
+          isPublished: !video.isPublished,
+        },
+      },
+      {
+        new: true,
+      }
+    );
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          { updatedVideo },
+          "Successfully updated video publish status"
+        )
+      );
+  } catch (error) {
+    throw new ApiError(
+      error?.statusCode ?? 500,
+      error?.message ??
+        "Something went wrong while toggling video publish status"
+    );
+  }
+});
