@@ -4,14 +4,9 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 
-/**
- * TODO: Thumbnail should be generated ‍and there are some work to do
- */
-
 export const publishAVideo = asyncHandler(async (req, res) => {
   const { title, description } = req.body;
   const userId = req.user._id;
-  const videoLocalPath = req.file.path;
 
   if (!title || !description) {
     throw new ApiError(401, "Title and description are required");
@@ -24,16 +19,37 @@ export const publishAVideo = asyncHandler(async (req, res) => {
     );
   }
 
+  // check if video and thumbnai are there
+  let videoLocalPath;
+  let thumbnailLocalPath;
+  if (
+    req.files &&
+    (Array.isArray(req.files.video) || Array.isArray(req.files.thumbnail))
+  ) {
+    if (req.files.video.length > 0) {
+      videoLocalPath = req.files.video[0].path;
+    }
+
+    if (req.files.thumbnail.length > 0) {
+      thumbnailLocalPath = req.files.thumbnail[0].path;
+    }
+  }
+
   if (!videoLocalPath) {
     throw new ApiError(401, "Video is required");
   }
 
+  if (!thumbnailLocalPath) {
+    throw new ApiError(401, "thumbnail is required");
+  }
+
   try {
     const uploadedVideo = await uploadOnCloudinary(videoLocalPath);
+    const uploadThumbnail = await uploadOnCloudinary(thumbnailLocalPath);
 
     const video = await Video.create({
       videoFile: uploadedVideo?.secure_url,
-      thumbnail: uploadedVideo?.url,
+      thumbnail: uploadThumbnail?.secure_url,
       title,
       description,
       duration: uploadedVideo?.duration,
@@ -44,7 +60,7 @@ export const publishAVideo = asyncHandler(async (req, res) => {
       new ApiResponse(
         201,
         {
-          video: video
+          video: video,
         },
         "Video uploaded successfully"
       )
