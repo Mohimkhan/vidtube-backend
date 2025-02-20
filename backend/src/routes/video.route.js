@@ -1,6 +1,10 @@
 import { Router } from "express";
 import { verifyUser } from "../middlewares/auth.middleware.js";
-import { getVideoById, publishAVideo } from "../controllers/video.controller.js";
+import {
+  getVideoById,
+  publishAVideo,
+  togglePublishStatus,
+} from "../controllers/video.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 
 const videoRouter = Router();
@@ -24,5 +28,10 @@ videoRouter.post(
 );
 
 videoRouter.get("/:videoId", getVideoById);
+videoRouter.get(
+  "/:videoId/toggle_publish_status",
+  verifyUser,
+  togglePublishStatus
+);
 
 export default videoRouter;
