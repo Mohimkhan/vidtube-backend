@@ -7,7 +7,19 @@ const videoRouter = Router();
 
 videoRouter.post(
   "/upload",
-  [verifyUser, upload.single("video")],
+  [
+    verifyUser,
+    upload.fields([
+      {
+        name: "video",
+        maxCount: 1,
+      },
+      {
+        name: "thumbnail",
+        maxCount: 1,
+      },
+    ]),
+  ],
   publishAVideo
 );
 
