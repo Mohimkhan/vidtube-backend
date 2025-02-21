@@ -99,12 +99,23 @@ export const getVideoById = asyncHandler(async (req, res) => {
 });
 
 export const updateVideo = asyncHandler(async (req, res) => {
+  /**
+   * TODO[FIX]: User can update thumnail also
+   */
+
   const { videoId } = req.params;
   const { title, description } = req.body;
-  const userId = req.user._id;
+  const userId = req.user?._id;
 
   if (!title || !description) {
     throw new ApiError(401, "title or description can not be empty");
+  }
+
+  if (title.trim().length < 1 || description.trim().length < 1) {
+    throw new ApiError(
+      401,
+      "Title and description must contain at least 1 character"
+    );
   }
 
   try {
