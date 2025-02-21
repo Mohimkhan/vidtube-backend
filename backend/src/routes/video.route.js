@@ -4,6 +4,7 @@ import {
   getVideoById,
   publishAVideo,
   togglePublishStatus,
+  updateVideo,
 } from "../controllers/video.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 
@@ -33,5 +34,7 @@ videoRouter.get(
   verifyUser,
   togglePublishStatus
 );
+
+videoRouter.post("/:videoId/update", verifyUser, updateVideo);
 
 export default videoRouter;
