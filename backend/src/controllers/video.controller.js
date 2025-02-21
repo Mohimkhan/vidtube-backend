@@ -118,6 +118,7 @@ export const updateVideo = asyncHandler(async (req, res) => {
       throw new ApiError(403, "You are not authorized to update the video");
     }
 
+    // update the video with latest title and description and return update video without the owner property
     const updatedVideo = await Video.findOneAndUpdate(
       {
         $and: [{ _id: videoId }, { owner: userId }],
