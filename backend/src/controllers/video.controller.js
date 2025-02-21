@@ -6,7 +6,7 @@ import { uploadOnCloudinary } from "../utils/cloudinary.js";
 
 export const publishAVideo = asyncHandler(async (req, res) => {
   const { title, description } = req.body;
-  const userId = req.user._id;
+  const userId = req.user?._id;
 
   if (!title || !description) {
     throw new ApiError(401, "Title and description are required");
@@ -60,7 +60,7 @@ export const publishAVideo = asyncHandler(async (req, res) => {
       new ApiResponse(
         201,
         {
-          video: video,
+          video,
         },
         "Video uploaded successfully"
       )
@@ -167,7 +167,7 @@ export const updateVideo = asyncHandler(async (req, res) => {
 
 export const togglePublishStatus = asyncHandler(async (req, res) => {
   const { videoId } = req.params;
-  const userId = req.user._id;
+  const userId = req.user?._id;
 
   if (!videoId) {
     throw new ApiError(401, "Provided video Id is not correct");
@@ -198,6 +198,9 @@ export const togglePublishStatus = asyncHandler(async (req, res) => {
       },
       {
         new: true,
+        projection: {
+          owner: 0
+        }
       }
     );
 
@@ -206,7 +209,7 @@ export const togglePublishStatus = asyncHandler(async (req, res) => {
       .json(
         new ApiResponse(
           200,
-          { updatedVideo },
+          { video: updatedVideo },
           "Successfully updated video publish status"
         )
       );
