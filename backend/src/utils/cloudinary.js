@@ -10,7 +10,7 @@ cloudinary.config({
 });
 
 // upload image
-const uploadOnCloudinary = async (localFilePath) => {
+export const uploadOnCloudinary = async (localFilePath) => {
   try {
     if (!localFilePath) return null;
     //upload the file on cloudinary
@@ -48,5 +48,3 @@ export const deleteFromCloudinary = async (public_id) => {
     throw new ApiError(501, error?.message ?? "Error while deleting old asset");
   }
 };
-
-export { uploadOnCloudinary };
