@@ -199,8 +199,8 @@ export const togglePublishStatus = asyncHandler(async (req, res) => {
       {
         new: true,
         projection: {
-          owner: 0
-        }
+          owner: 0,
+        },
       }
     );
 
@@ -218,6 +218,46 @@ export const togglePublishStatus = asyncHandler(async (req, res) => {
       error?.statusCode ?? 500,
       error?.message ??
         "Something went wrong while toggling video publish status"
+    );
+  }
+});
+
+export const deleteVideo = asyncHandler(async (req, res) => {
+  const { videoId } = req.params;
+  const userId = req.user._id;
+
+  if (!videoId) {
+    throw new ApiError(401, "Provided video Id is not correct");
+  }
+
+  try {
+    const video = await Video.findById(videoId);
+
+    if (!video) {
+      throw new ApiError(404, "Video not found");
+    }
+
+    if (video.owner.toString() !== userId.toString()) {
+      throw new ApiError(403, "You are not authorize to delete the video");
+    }
+
+    const deletedVideo = await Video.findOneAndDelete({
+      $and: [{ _id: videoId }, { owner: userId }],
+    });
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          { video: deletedVideo },
+          "Successfully deleted video"
+        )
+      );
+  } catch (error) {
+    throw new ApiError(
+      error?.statusCode ?? 500,
+      error?.message ?? "Something went wrong while deleting video"
     );
   }
 });
