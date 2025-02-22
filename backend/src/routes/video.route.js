@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { verifyUser } from "../middlewares/auth.middleware.js";
 import {
+  deleteVideo,
   getVideoById,
   publishAVideo,
   togglePublishStatus,
@@ -36,5 +37,6 @@ videoRouter.get(
 );
 
 videoRouter.post("/:videoId/update", verifyUser, updateVideo);
+videoRouter.delete("/:videoId", verifyUser, deleteVideo);
 
 export default videoRouter;
