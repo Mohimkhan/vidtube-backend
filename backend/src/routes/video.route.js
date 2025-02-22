@@ -30,13 +30,13 @@ videoRouter.post(
 );
 
 videoRouter.get("/:videoId", getVideoById);
-videoRouter.get(
+videoRouter.patch(
   "/:videoId/toggle_publish_status",
   verifyUser,
   togglePublishStatus
 );
 
-videoRouter.post("/:videoId/update", verifyUser, updateVideo);
+videoRouter.patch("/:videoId/update", verifyUser, updateVideo);
 videoRouter.delete("/:videoId", verifyUser, deleteVideo);
 
 export default videoRouter;
