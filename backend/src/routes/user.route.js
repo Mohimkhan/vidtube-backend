@@ -34,7 +34,7 @@ userRouter.post(
 
 userRouter.post("/login", loginUser);
 userRouter.post("/logout", verifyUser, logoutUser);
-userRouter.post("/change_password", verifyUser, changeCurrentPassword);
+userRouter.patch("/change_password", verifyUser, changeCurrentPassword);
 
 userRouter.patch(
   "/update_avatar",
