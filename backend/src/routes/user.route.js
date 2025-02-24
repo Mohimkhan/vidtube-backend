@@ -36,13 +36,13 @@ userRouter.post("/login", loginUser);
 userRouter.post("/logout", verifyUser, logoutUser);
 userRouter.post("/change_password", verifyUser, changeCurrentPassword);
 
-userRouter.post(
+userRouter.patch(
   "/update_avatar",
   [verifyUser, upload.single("avatar")],
   updateUserAvatar
 );
 
-userRouter.post(
+userRouter.patch(
   "/update_coverImage",
   [verifyUser, upload.single("coverImage")],
   updateUserCoverImage
